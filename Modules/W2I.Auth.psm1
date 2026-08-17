@@ -28,6 +28,11 @@ function Connect-W2IGraph {
         Write-W2ILog "Authenticating via Certificate (Thumbprint: $($auth.CertificateThumbprint))..." "INFO"
         try {
             Import-Module Microsoft.Graph.Authentication -ErrorAction Stop
+            
+            $msalPaths = Get-ChildItem -Path (Get-Module Microsoft.Graph.Authentication -ListAvailable | Select-Object -First 1).ModuleBase -Filter "Microsoft.Identity.Client.dll" -Recurse
+            $msalPath = ($msalPaths | Select-Object -First 1).FullName
+            if ($msalPath) { Add-Type -Path $msalPath -ErrorAction Ignore }
+            
             $cert = Get-Item "Cert:\CurrentUser\My\$($auth.CertificateThumbprint)" -ErrorAction Stop
             
             $app = [Microsoft.Identity.Client.ConfidentialClientApplicationBuilder]::Create($auth.ClientId).WithTenantId($auth.TenantId).WithCertificate($cert).Build()
