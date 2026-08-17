@@ -5,7 +5,7 @@ function Get-W2IIntuneApp {
         [Parameter(Mandatory = $true)]
         [string]$Token
     )
-    $url = "https://graph.microsoft.com/beta/deviceAppManagement/mobileApps?`$filter=isof('microsoft.graph.win32LobApp')"
+    $url = "https://graph.microsoft.com/beta/deviceAppManagement/mobileApps"
     $headers = @{ "Authorization" = "Bearer $Token" }
     
     try {
