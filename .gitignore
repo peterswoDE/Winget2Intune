@@ -1,0 +1,14 @@
+# Configuration
+config/config.json
+
+# Downloads and Binaries
+tools/IntuneWinAppUtil.exe
+tools/*.cer
+
+# Temporary Working Directories
+temp/
+intunewin_temp/
+
+# Log Files
+logs/
+*.log
