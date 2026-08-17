@@ -26,8 +26,21 @@ function Connect-W2IGraph {
     }
     elseif ($auth.AuthMode -eq "Certificate") {
         Write-W2ILog "Authenticating via Certificate (Thumbprint: $($auth.CertificateThumbprint))..." "INFO"
-        Write-W2ILog "Certificate Auth is pending implementation in LaterStage. Please use Secret Auth Mode for now." "WARN"
-        throw "Certificate Auth Mode not yet fully implemented. Please use Secret."
+        try {
+            Import-Module Microsoft.Graph.Authentication -ErrorAction Stop
+            $cert = Get-Item "Cert:\CurrentUser\My\$($auth.CertificateThumbprint)" -ErrorAction Stop
+            
+            $app = [Microsoft.Identity.Client.ConfidentialClientApplicationBuilder]::Create($auth.ClientId).WithTenantId($auth.TenantId).WithCertificate($cert).Build()
+            [string[]]$scopes = @("https://graph.microsoft.com/.default")
+            $result = $app.AcquireTokenForClient($scopes).ExecuteAsync().GetAwaiter().GetResult()
+            
+            Write-W2ILog "Successfully acquired Graph Access Token via Certificate." "SUCCESS"
+            return $result.AccessToken
+        }
+        catch {
+            Write-W2ILog "Failed to authenticate with MS Graph via Certificate: $_" "ERROR"
+            throw $_
+        }
     }
     else {
         throw "Invalid AuthMode specified in config.json"
