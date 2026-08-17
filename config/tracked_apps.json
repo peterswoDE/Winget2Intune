@@ -1,28 +1,38 @@
 [
     {
-        "WingetId": "Mozilla.Firefox",
-        "Name": "Mozilla Firefox",
-        "Publisher": "Mozilla",
-        "Description": "A free and open-source web browser developed by the Mozilla Foundation.",
-        "InstallCommandLine": "firefox_installer.exe /S",
-        "UninstallCommandLine": "\"%ProgramFiles%\\Mozilla Firefox\\uninstall\\helper.exe\" /S",
-        "InformationUrl": "https://www.mozilla.org/",
-        "PrivacyInformationUrl": "https://www.mozilla.org/privacy/",
-        "Developer": "Mozilla",
-        "Notes": "",
-        "IconFile": "Mozilla.Firefox.png"
+        "WingetId":  "Mozilla.Firefox",
+        "Name":  "Mozilla Firefox",
+        "Publisher":  "Mozilla",
+        "Description":  "A free and open-source web browser developed by the Mozilla Foundation.",
+        "InstallCommandLine":  "firefox_installer.exe /S",
+        "UninstallCommandLine":  "\"%ProgramFiles%\\Mozilla Firefox\\uninstall\\helper.exe\" /S",
+        "InformationUrl":  "https://www.mozilla.org/",
+        "PrivacyInformationUrl":  "https://www.mozilla.org/privacy/",
+        "Developer":  "Mozilla",
+        "Notes":  "",
+        "IconFile":  "Mozilla.Firefox.png"
     },
     {
-        "WingetId": "Notepad++.Notepad++",
-        "Name": "Notepad++",
-        "Publisher": "Don Ho",
-        "Description": "A free source code editor and Notepad replacement that supports several languages.",
-        "InstallCommandLine": "npp_installer.exe /S",
-        "UninstallCommandLine": "\"%ProgramFiles%\\Notepad++\\uninstall.exe\" /S",
-        "InformationUrl": "https://notepad-plus-plus.org/",
-        "PrivacyInformationUrl": "https://notepad-plus-plus.org/",
-        "Developer": "Don Ho",
-        "Notes": "",
-        "IconFile": "Notepad++.Notepad++.png"
+        "WingetId":  "Notepad++.Notepad++",
+        "Name":  "Notepad++",
+        "Publisher":  "Don Ho",
+        "Description":  "A free source code editor and Notepad replacement that supports several languages.",
+        "InstallCommandLine":  "npp_installer.exe /S",
+        "UninstallCommandLine":  "\"%ProgramFiles%\\Notepad++\\uninstall.exe\" /S",
+        "InformationUrl":  "https://notepad-plus-plus.org/",
+        "PrivacyInformationUrl":  "https://notepad-plus-plus.org/",
+        "Developer":  "Don Ho",
+        "Notes":  "",
+        "IconFile":  "Notepad++.Notepad++.png"
+    },
+    {
+        "WingetId":  "Mozilla.Firefox.de",
+        "Name":  "Mozilla Firefox (de)",
+        "Publisher":  "Mozilla",
+        "Description":  "",
+        "IconPath":  "Icons\\Mozilla.Firefox.de.png",
+        "InstallCmd":  "winget install --id Mozilla.Firefox.de --exact --silent --accept-package-agreements --accept-source-agreements",
+        "UninstallCmd":  "winget uninstall --id Mozilla.Firefox.de --exact --silent",
+        "DetectionLogic":  "Registry|HKLM\\SOFTWARE\\..."
     }
 ]
