@@ -1,0 +1,14 @@
+{
+    "Authentication": {
+        "AuthMode": "Secret",
+        "TenantId": "",
+        "ClientId": "",
+        "ClientSecret": "",
+        "CertificateThumbprint": ""
+    },
+    "Paths": {
+        "IntuneWinAppUtil": ".\\tools\\IntuneWinAppUtil.exe",
+        "TempDownloadDir": ".\\temp",
+        "TempIntunewinDir": ".\\intunewin_temp"
+    }
+}
