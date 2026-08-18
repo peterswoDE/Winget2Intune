@@ -53,6 +53,9 @@ try {
             else {
                 $newApp = New-W2IIntuneApp -AppConfig $app -IntunewinFilePath $intunewin -Token $graphToken
                 $app | Add-Member -MemberType NoteProperty -Name "IntuneAppId" -Value $newApp.id -Force
+                $trackerUpdated = $true
+                Write-W2ILog "Uploading payload to newly created Intune App ($($newApp.id))..." "INFO"
+                Invoke-W2IIntunewinUpload -AppId $newApp.id -IntunewinFilePath $intunewin -Token $graphToken
             }
             
             if ($newApp -and $app.IconFile) {

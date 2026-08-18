@@ -104,8 +104,6 @@ function New-W2IIntuneApp {
     
     Write-W2ILog "Intune App Object Created (App ID: $($appResponse.id))." "SUCCESS"
     
-    Invoke-W2IIntunewinUpload -AppId $appResponse.id -IntunewinFilePath $IntunewinFilePath -Token $Token
-    
     return $appResponse
 }
 
