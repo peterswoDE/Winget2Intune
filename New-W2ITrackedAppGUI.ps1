@@ -91,15 +91,28 @@ $txtInstall.Location = New-Object System.Drawing.Point(100, 230); $txtInstall.Si
 $grpDetails.Controls.Add($txtInstall)
 
 $lblDetect = New-Object System.Windows.Forms.Label
-$lblDetect.Location = New-Object System.Drawing.Point(15, 280); $lblDetect.Size = New-Object System.Drawing.Size(80, 20); $lblDetect.Text = "Detection:"
+$lblDetect.Location = New-Object System.Drawing.Point(15, 275); $lblDetect.Size = New-Object System.Drawing.Size(80, 20); $lblDetect.Text = "Detection:"
 $grpDetails.Controls.Add($lblDetect)
+
+$optWingetDetect = New-Object System.Windows.Forms.RadioButton
+$optWingetDetect.Location = New-Object System.Drawing.Point(100, 275); $optWingetDetect.Size = New-Object System.Drawing.Size(260, 20)
+$optWingetDetect.Text = "Winget Script (Default, Recommended)"
+$optWingetDetect.Checked = $true
+$grpDetails.Controls.Add($optWingetDetect)
+
+$optManualDetect = New-Object System.Windows.Forms.RadioButton
+$optManualDetect.Location = New-Object System.Drawing.Point(100, 295); $optManualDetect.Size = New-Object System.Drawing.Size(260, 20)
+$optManualDetect.Text = "Manual (Registry/FileSystem)"
+$grpDetails.Controls.Add($optManualDetect)
+
 $txtDetect = New-Object System.Windows.Forms.TextBox
-$txtDetect.Location = New-Object System.Drawing.Point(100, 280); $txtDetect.Size = New-Object System.Drawing.Size(260, 60); $txtDetect.Multiline = $true
-$txtDetect.Text = "Registry|HKLM\SOFTWARE\..."
+$txtDetect.Location = New-Object System.Drawing.Point(100, 315); $txtDetect.Size = New-Object System.Drawing.Size(260, 60); $txtDetect.Multiline = $true
+$txtDetect.Text = "Registry|HKEY_LOCAL_MACHINE\..."
+$txtDetect.Enabled = $false
 $grpDetails.Controls.Add($txtDetect)
 
 $lblDetectNote = New-Object System.Windows.Forms.Label
-$lblDetectNote.Location = New-Object System.Drawing.Point(100, 345); $lblDetectNote.Size = New-Object System.Drawing.Size(260, 30)
+$lblDetectNote.Location = New-Object System.Drawing.Point(100, 375); $lblDetectNote.Size = New-Object System.Drawing.Size(260, 30)
 $lblDetectNote.Text = "Format: Registry|HKEY\Path or File|C:\Path\file.exe"
 $lblDetectNote.Font = New-Object System.Drawing.Font("Segoe UI", 7, [System.Drawing.FontStyle]::Italic)
 $grpDetails.Controls.Add($lblDetectNote)
@@ -111,6 +124,15 @@ $btnSave.Text = "Add App to Tracker configuration"
 $btnSave.BackColor = [System.Drawing.Color]::LightGreen
 $btnSave.Font = New-Object System.Drawing.Font("Segoe UI", 9, [System.Drawing.FontStyle]::Bold)
 $form.Controls.Add($btnSave)
+
+$optManualDetect.add_CheckedChanged({
+        if ($optManualDetect.Checked) {
+            $txtDetect.Enabled = $true
+        }
+        else {
+            $txtDetect.Enabled = $false
+        }
+    })
 
 # Event Handlers
 $btnSearch.add_Click({
@@ -197,6 +219,11 @@ $btnSave.add_Click({
             $iconSafePath = "Icons\$cleanName$ext"
         }
 
+        $detectionLogic = "WingetScript"
+        if ($optManualDetect.Checked) {
+            $detectionLogic = $txtDetect.Text
+        }
+
         $newApp = [PSCustomObject]@{
             WingetId       = $txtWingetId.Text
             Name           = $txtAppName.Text
@@ -205,7 +232,7 @@ $btnSave.add_Click({
             IconPath       = $iconSafePath
             InstallCmd     = $txtInstall.Text
             UninstallCmd   = "winget uninstall --id $($txtWingetId.Text) --exact --silent"
-            DetectionLogic = $txtDetect.Text
+            DetectionLogic = $detectionLogic
         }
 
         $apps += $newApp

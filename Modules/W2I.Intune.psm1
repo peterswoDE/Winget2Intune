@@ -39,7 +39,49 @@ function New-W2IIntuneApp {
     $fileName = [System.IO.Path]::GetFileName($IntunewinFilePath)
     
     $rules = @()
-    if ($AppConfig.DetectionLogic -match "^Registry\|(.+)$") {
+    if ($AppConfig.DetectionLogic -eq "WingetScript") {
+        $wingetScriptTemplate = @"
+`$AppToDetect = "$($AppConfig.WingetId)"
+Function Get-WingetCmd {
+    `$WingetCmd = `$null
+    try {
+        `$WingetInfo = (Get-Item "`$env:ProgramFiles\WindowsApps\Microsoft.DesktopAppInstaller_*_8wekyb3d8bbwe\winget.exe" -ErrorAction Stop).VersionInfo | Sort-Object -Property FileVersionRaw
+        `$WingetCmd = `$WingetInfo[-1].FileName
+    }
+    catch {
+        if (Test-Path "`$env:LocalAppData\Microsoft\WindowsApps\Microsoft.DesktopAppInstaller_8wekyb3d8bbwe\winget.exe") {
+            `$WingetCmd = "`$env:LocalAppData\Microsoft\WindowsApps\Microsoft.DesktopAppInstaller_8wekyb3d8bbwe\winget.exe"
+        }
+    }
+    return `$WingetCmd
+}
+`$winget = Get-WingetCmd
+`$JsonFile = "`$env:TEMP\InstalledApps_`$(New-Guid).json"
+& `$winget export -o `$JsonFile --accept-source-agreements | Out-Null
+`$Json = Get-Content `$JsonFile -Raw | ConvertFrom-Json
+`$Packages = `$Json.Sources.Packages
+Remove-Item `$JsonFile -Force -ErrorAction SilentlyContinue
+`$Apps = `$Packages | Where-Object { `$_.PackageIdentifier -eq `$AppToDetect }
+if (`$Apps) {
+    Write-Output "Installed!"
+}
+"@
+        $scriptBytes = [System.Text.Encoding]::UTF8.GetBytes($wingetScriptTemplate)
+        $base64Script = [Convert]::ToBase64String($scriptBytes)
+
+        $rules += @{
+            "@odata.type"         = "#microsoft.graph.win32LobAppPowerShellScriptRule"
+            ruleType              = "detection"
+            scriptContent         = $base64Script
+            runAs32Bit            = $false
+            runAsAccount          = "system"
+            enforceSignatureCheck = $false
+            operationType         = "string"
+            operator              = "equal"
+            comparisonValue       = "Installed!"
+        }
+    }
+    elseif ($AppConfig.DetectionLogic -match "^Registry\|(.+)$") {
         $rawKey = $matches[1]
         
         # Graph API strictly requires fully qualified Hive names
