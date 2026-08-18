@@ -40,10 +40,18 @@ function New-W2IIntuneApp {
     
     $rules = @()
     if ($AppConfig.DetectionLogic -match "^Registry\|(.+)$") {
+        $rawKey = $matches[1]
+        
+        # Graph API strictly requires fully qualified Hive names
+        $rawKey = $rawKey -ireplace "^HKLM\\", "HKEY_LOCAL_MACHINE\"
+        $rawKey = $rawKey -ireplace "^HKCU\\", "HKEY_CURRENT_USER\"
+        $rawKey = $rawKey -ireplace "^HKCR\\", "HKEY_CLASSES_ROOT\"
+        $rawKey = $rawKey -ireplace "^HKU\\", "HKEY_USERS\"
+
         $rules += @{
             "@odata.type"        = "#microsoft.graph.win32LobAppRegistryRule"
             ruleType             = "detection"
-            keyPath              = $matches[1]
+            keyPath              = $rawKey
             check32BitOn64System = $false
             operationType        = "exists"
         }
@@ -60,7 +68,7 @@ function New-W2IIntuneApp {
         }
     }
     else {
-        # Fallback fake registry detection to satisfy API
+        # Fallback fake registry detection to satisfy API requirements
         $rules += @{
             "@odata.type"        = "#microsoft.graph.win32LobAppRegistryRule"
             ruleType             = "detection"
@@ -121,7 +129,7 @@ function Invoke-W2IIntunewinUpload {
     Expand-Archive -Path "$IntunewinFilePath.zip" -DestinationPath $extractPath -Force
     Move-Item -Path "$IntunewinFilePath.zip" -Destination $IntunewinFilePath -Force
     
-    $xmlPath = Join-Path $extractPath "IntuneMac\detection.xml"
+    $xmlPath = Join-Path $extractPath "Metadata\Detection.xml"
     if (-not (Test-Path $xmlPath)) {
         throw "Could not find detection.xml in the packaged intunewin file."
     }
