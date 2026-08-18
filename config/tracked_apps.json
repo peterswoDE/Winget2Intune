@@ -1,18 +1,5 @@
 [
     {
-        "WingetId":  "Mozilla.Firefox",
-        "Name":  "Mozilla Firefox",
-        "Publisher":  "Mozilla",
-        "Description":  "A free and open-source web browser developed by the Mozilla Foundation.",
-        "InstallCommandLine":  "firefox_installer.exe /S",
-        "UninstallCommandLine":  "\"%ProgramFiles%\\Mozilla Firefox\\uninstall\\helper.exe\" /S",
-        "InformationUrl":  "https://www.mozilla.org/",
-        "PrivacyInformationUrl":  "https://www.mozilla.org/privacy/",
-        "Developer":  "Mozilla",
-        "Notes":  "",
-        "IconFile":  "Mozilla.Firefox.png"
-    },
-    {
         "WingetId":  "Notepad++.Notepad++",
         "Name":  "Notepad++",
         "Publisher":  "Don Ho",
