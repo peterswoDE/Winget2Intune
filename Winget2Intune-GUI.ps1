@@ -72,6 +72,12 @@ $btnAddApp.BackColor = [System.Drawing.Color]::LightBlue
 $btnAddApp.Font = New-Object System.Drawing.Font("Segoe UI", 9, [System.Drawing.FontStyle]::Bold)
 $grpApps.Controls.Add($btnAddApp)
 
+$btnRemoveApp = New-Object System.Windows.Forms.Button
+$btnRemoveApp.Location = New-Object System.Drawing.Point(440, 80); $btnRemoveApp.Size = New-Object System.Drawing.Size(180, 25); $btnRemoveApp.Text = "- Remove Selected"
+$btnRemoveApp.BackColor = [System.Drawing.Color]::LightCoral
+$btnRemoveApp.Font = New-Object System.Drawing.Font("Segoe UI", 9)
+$grpApps.Controls.Add($btnRemoveApp)
+
 # Launch Pipeline Button
 $btnLaunch = New-Object System.Windows.Forms.Button
 $btnLaunch.Location = New-Object System.Drawing.Point(20, 400)
@@ -143,6 +149,27 @@ $btnAddApp.add_Click({
         }
         else {
             [System.Windows.Forms.MessageBox]::Show("New-W2ITrackedAppGUI.ps1 not found in root.", "Error", [System.Windows.Forms.MessageBoxButtons]::OK, [System.Windows.Forms.MessageBoxIcon]::Error) | Out-Null
+        }
+    })
+
+$btnRemoveApp.add_Click({
+        if ($lstApps.SelectedIndex -ge 0) {
+            $selectedText = $lstApps.SelectedItem.ToString()
+            $trackerPath = Join-Path $PSScriptRoot "config\tracked_apps.json"
+            if (Test-Path $trackerPath) {
+                $apps = Get-Content $trackerPath -Raw | ConvertFrom-Json
+                if ($apps) {
+                    if ($selectedText -match "\[(.*?)\]$") {
+                        $idToRemove = $matches[1]
+                        $newApps = @($apps) | Where-Object { $_.WingetId -ne $idToRemove }
+                        $newApps | ConvertTo-Json -Depth 5 | Set-Content $trackerPath
+                        Refresh-Dashboard
+                    }
+                }
+            }
+        }
+        else {
+            [System.Windows.Forms.MessageBox]::Show("Please select an app to remove.", "Notice", [System.Windows.Forms.MessageBoxButtons]::OK, [System.Windows.Forms.MessageBoxIcon]::Information) | Out-Null
         }
     })
 

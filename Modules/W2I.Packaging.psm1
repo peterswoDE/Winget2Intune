@@ -38,11 +38,19 @@ function New-W2IIntuneWinPackage {
         throw "IntuneWinAppUtil failed with exit code $($process.ExitCode)"
     }
     
-    $intunewinFile = Join-Path $OutputDir "$setupFile.intunewin"
+    $baseName = [System.IO.Path]::GetFileNameWithoutExtension($setupFile)
+    $intunewinFile = Join-Path $OutputDir "$baseName.intunewin"
     if (Test-Path $intunewinFile) {
         Write-W2ILog "Successfully built intunewin package: $intunewinFile" "SUCCESS"
         return $intunewinFile
     }
+    
+    # Fallback in case of weird extension handling by Microsoft's Tool
+    $intunewinFileFallback = Join-Path $OutputDir "$setupFile.intunewin"
+    if (Test-Path $intunewinFileFallback) {
+        return $intunewinFileFallback
+    }
+
     throw "Packaging completed but could not find expected file: $intunewinFile"
 }
 Export-ModuleMember -Function New-W2IIntuneWinPackage
