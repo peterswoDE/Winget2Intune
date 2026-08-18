@@ -35,23 +35,61 @@ function New-W2IIntuneApp {
         "Authorization" = "Bearer $Token" 
         "Content-Type"  = "application/json"
     }
+    $baseName = [System.IO.Path]::GetFileNameWithoutExtension($IntunewinFilePath)
+    $fileName = [System.IO.Path]::GetFileName($IntunewinFilePath)
     
+    $rules = @()
+    if ($AppConfig.DetectionLogic -match "^Registry\|(.+)$") {
+        $rules += @{
+            "@odata.type"        = "#microsoft.graph.win32LobAppRegistryRule"
+            ruleType             = "detection"
+            keyPath              = $matches[1]
+            check32BitOn64System = $false
+            operationType        = "exists"
+        }
+    }
+    elseif ($AppConfig.DetectionLogic -match "^File\|(.+)$") {
+        $path = $matches[1]
+        $rules += @{
+            "@odata.type"        = "#microsoft.graph.win32LobAppFileSystemRule"
+            ruleType             = "detection"
+            path                 = Split-Path $path -Parent
+            fileOrFolderName     = Split-Path $path -Leaf
+            check32BitOn64System = $false
+            operationType        = "exists"
+        }
+    }
+    else {
+        # Fallback fake registry detection to satisfy API
+        $rules += @{
+            "@odata.type"        = "#microsoft.graph.win32LobAppRegistryRule"
+            ruleType             = "detection"
+            keyPath              = "HKEY_LOCAL_MACHINE\Software\Winget2IntuneFallback"
+            check32BitOn64System = $false
+            operationType        = "exists"
+        }
+    }
+
     $payload = @{
-        "@odata.type"         = "#microsoft.graph.win32LobApp"
-        displayName           = $AppConfig.Name
-        description           = $AppConfig.Description
-        publisher             = $AppConfig.Publisher
-        developer             = $AppConfig.Developer
-        informationUrl        = $AppConfig.InformationUrl
-        privacyInformationUrl = $AppConfig.PrivacyInformationUrl
-        installCommandLine    = $AppConfig.InstallCommandLine
-        uninstallCommandLine  = $AppConfig.UninstallCommandLine
-        notes                 = $AppConfig.WingetId
-        installExperience     = @{
+        "@odata.type"                   = "#microsoft.graph.win32LobApp"
+        displayName                     = $AppConfig.Name
+        description                     = $AppConfig.Description
+        publisher                       = $AppConfig.Publisher
+        developer                       = $AppConfig.Developer
+        informationUrl                  = $AppConfig.InformationUrl
+        privacyInformationUrl           = $AppConfig.PrivacyInformationUrl
+        installCommandLine              = $AppConfig.InstallCommandLine
+        uninstallCommandLine            = $AppConfig.UninstallCommandLine
+        notes                           = $AppConfig.WingetId
+        fileName                        = $fileName
+        setupFilePath                   = "setup.exe"
+        applicableArchitectures         = "x64"
+        minimumSupportedOperatingSystem = @{ v10_1607 = $true }
+        rules                           = $rules
+        installExperience               = @{
             runAsAccount = "system"
         }
     }
-    
     $url = "https://graph.microsoft.com/beta/deviceAppManagement/mobileApps"
     Write-W2ILog "Creating new App Object in Intune for $($AppConfig.Name)..." "INFO"
     $appResponse = Invoke-RestMethod -Method Post -Uri $url -Headers $headers -Body ($payload | ConvertTo-Json -Depth 5)
