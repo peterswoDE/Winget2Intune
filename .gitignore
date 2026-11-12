@@ -12,3 +12,5 @@ intunewin_temp/
 # Log Files
 logs/
 *.log
+*.txt
+*.err

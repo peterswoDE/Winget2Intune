@@ -1,25 +1,22 @@
 [
     {
-        "WingetId":  "Notepad++.Notepad++",
-        "Name":  "Notepad++",
-        "Publisher":  "Don Ho",
-        "Description":  "A free source code editor and Notepad replacement that supports several languages.",
-        "InstallCommandLine":  "npp_installer.exe /S",
-        "UninstallCommandLine":  "\"%ProgramFiles%\\Notepad++\\uninstall.exe\" /S",
-        "InformationUrl":  "https://notepad-plus-plus.org/",
-        "PrivacyInformationUrl":  "https://notepad-plus-plus.org/",
-        "Developer":  "Don Ho",
-        "Notes":  "",
-        "IconFile":  "Notepad++.Notepad++.png"
+        "WingetId": "Notepad++.Notepad++",
+        "Name": "Notepad++",
+        "Publisher": "Notepad++",
+        "Description": "",
+        "IconPath": "Icons\\Notepad__.Notepad__.png",
+        "InstallCmd": "winget install --id Notepad++.Notepad++ --exact --silent --accept-package-agreements --accept-source-agreements",
+        "UninstallCmd": "winget uninstall --id Notepad++.Notepad++ --exact --silent",
+        "DetectionLogic": "WingetScript"
     },
     {
-        "WingetId":  "Mozilla.Firefox.de",
-        "Name":  "Mozilla Firefox (de)",
-        "Publisher":  "Mozilla",
-        "Description":  "",
-        "IconPath":  "Icons\\Mozilla.Firefox.de.png",
-        "InstallCmd":  "winget install --id Mozilla.Firefox.de --exact --silent --accept-package-agreements --accept-source-agreements",
-        "UninstallCmd":  "winget uninstall --id Mozilla.Firefox.de --exact --silent",
-        "DetectionLogic":  "Registry|HKLM\\SOFTWARE\\..."
+        "WingetId": "Mozilla.Firefox.de",
+        "Name": "Mozilla Firefox (de)",
+        "Publisher": "Mozilla",
+        "Description": "",
+        "IconPath": "Icons\\Mozilla.Firefox.de.jpg",
+        "InstallCmd": "winget install --id Mozilla.Firefox.de --exact --silent --accept-package-agreements --accept-source-agreements",
+        "UninstallCmd": "winget uninstall --id Mozilla.Firefox.de --exact --silent",
+        "DetectionLogic": "WingetScript"
     }
 ]
